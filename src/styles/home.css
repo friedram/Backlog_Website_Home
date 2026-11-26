@@ -261,6 +261,38 @@
   font-size: 0.9rem;
   margin: 0;
 }
+/* Latest Podcasts tile (two newest episodes, each its own link) */
+.dashboard-tile .tile-link {
+  color: inherit;
+  text-decoration: none;
+}
+.dashboard-tile .tile-link:hover h3 { color: var(--gold); }
+.dashboard-tile .tile-link:focus-visible,
+.dashboard-tile .tile-all:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.dashboard-tile .new-pill {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dashboard-tile .tile-all {
+  color: var(--gold);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+.dashboard-tile .tile-all:hover { text-decoration: underline; }
 .dashboard-tile .activity-list {
   list-style: none;
   margin: 0;

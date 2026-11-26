@@ -20,7 +20,8 @@ const podcasts = await getCollection("podcasts");
 // Sorted by episodeNumber, not publishDate — see content.config.ts for why
 // publishDate can't be trusted as a sort key (Audiomack's per-episode
 // "Release Date" reflects re-upload time, not air date).
-const latestPodcast = podcasts.sort((a, b) => b.data.episodeNumber - a.data.episodeNumber)[0] ?? null;
+// The tile highlights the two newest episodes (a "Latest Podcasts" pair, not a single latest).
+const latestPodcasts = podcasts.sort((a, b) => b.data.episodeNumber - a.data.episodeNumber).slice(0, 2);
 
 const feed = await getRankedFeed();
 // Hand-picked override, not "always show #1" — Andy's call, 2026-09-27:
@@ -59,23 +60,27 @@ const activity = getActivity().slice(0, 4);
         </div>
       )}
 
-      <!-- Latest Podcast -->
-      {latestPodcast ? (
-        <a class="dashboard-tile" href={latestPodcast.data.listenUrl}>
-          <span class="tag">Latest Podcast</span>
-          <div class="tile-media">
-            {latestPodcast.data.coverImage && (
-              <img src={withBase(`/images/podcasts/${latestPodcast.data.coverImage}`)} alt={`${latestPodcast.data.title} cover art`} />
-            )}
-            <div>
-              <h3>{latestPodcast.data.title}</h3>
-              <p class="d">Listen on Audiomack →</p>
-            </div>
-          </div>
-        </a>
+      <!-- Latest Podcasts (the two newest episodes) -->
+      {latestPodcasts.length > 0 ? (
+        <div class="dashboard-tile podcast-tile">
+          <span class="tag">Latest Podcasts</span>
+          {latestPodcasts.map((ep, i) => (
+            <a class="tile-media tile-link" href={ep.data.listenUrl}>
+              {ep.data.coverImage && (
+                <img src={withBase(`/images/podcasts/${ep.data.coverImage}`)} alt={`${ep.data.title} cover art`} />
+              )}
+              <div>
+                {i === 0 && <span class="new-pill">New</span>}
+                <h3>{ep.data.title}</h3>
+                <p class="d">Listen on Audiomack →</p>
+              </div>
+            </a>
+          ))}
+          <a class="d tile-all" href={withBase("/podcasts/")}>All episodes →</a>
+        </div>
       ) : (
         <div class="dashboard-tile">
-          <span class="tag">Latest Podcast</span>
+          <span class="tag">Latest Podcasts</span>
           <p class="d">No episodes yet — add one to src/content/podcasts/.</p>
         </div>
       )}
