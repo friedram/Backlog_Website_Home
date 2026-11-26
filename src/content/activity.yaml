@@ -11,6 +11,8 @@
 # date is a plain YYYY-MM-DD string, shown as-is — no relative-time math,
 # so there's nothing to get wrong across time zones or stale builds.
 
+- text: "Published Episode 48 — Halo Infinite (October 28, 2024)"
+  date: "2024-10-28"
 - text: "Published Episode 47 — Diablo 4 and the Xbox Games Showcase (June 14, 2024)"
   date: "2024-06-14"
 - text: "Published Episode 46 — 2023 Game of the Year Edition (January 1, 2024)"
