@@ -255,6 +255,51 @@ const legacyPercentiles = [
   { label: "Time played", topPct: 0.6 },
 ];
 
+// "Your 2026 on TrueAchievements" — figures from Andy's TrueAchievements
+// "My 2026 on Xbox" year in review (his screenshots, 2026-12-07). These are
+// TrueAchievements' own counts for 2026, so they can differ from the Xbox
+// Playback Archive numbers above (e.g. games completed this year vs. ever).
+const taYearTiles = [
+  { label: "Gamerscore", value: "29,565", sub: "earned in 2026" },
+  { label: "TrueAchievements Score", value: "37,857", sub: "earned in 2026" },
+  { label: "Time Played", value: "1,901h", sub: "across 98 games" },
+  { label: "Most Played", value: "DOOM: The Dark Ages", sub: "896 hours" },
+  { label: "Achievements Unlocked", value: "533", sub: "in 2026" },
+  { label: "Games Played", value: "101", sub: "in 2026" },
+  { label: "Games Completed", value: "10", sub: "in 2026" },
+  { label: "DLC Packs Played", value: "29", sub: "in 2026" },
+  { label: "Longest Streak", value: "11 days", sub: "in 2026" },
+  { label: "Busiest Month", value: "August", sub: "most achievements unlocked" },
+  { label: "Rare Unlocks", value: "51", sub: "rare achievements unlocked" },
+  { label: "Mythics Unlocked", value: "6", sub: "mythic games completed in 2026" },
+];
+const taRarest = {
+  name: "MW4 - Trench broom",
+  game: "Call of Duty",
+  how: "In 'Entrenched', kill 15 enemies with a shotgun before securing the Target Building.",
+  pct: "0.27%",
+  detail:
+    "of Xbox players have unlocked it. Only 14,933 TrueAchievements members have it.",
+  note: "Rarest = lowest unlock rate on Xbox.",
+};
+const taMythics = [
+  {
+    label: "Mythic Achievements",
+    value: "30",
+    sub: "in total. Xbox added mythic achievements in 2026.",
+  },
+  {
+    label: "Rarest Mythic",
+    value: "MechWarrior 5: Clans",
+    sub: "Base game completed. Unlocked by 1.76% of its players.",
+  },
+  {
+    label: "Rarest Mythic This Year",
+    value: "Diablo IV",
+    sub: "Base game completed. Unlocked by 2.74% of its players.",
+  },
+];
+
 const highlights = [
   {
     label: "Highest Gamerscore",
@@ -565,6 +610,42 @@ const highlights = [
               You're in the <strong>top {p.topPct}%</strong> of players for{" "}
               {p.label}.
             </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="xbox25-journey xbox25-trueachievements">
+      <h2>Your 2026 on TrueAchievements</h2>
+      <p class="section-note">
+        Figures from Andy's TrueAchievements year in review. TrueAchievements
+        counts these for 2026 only, so some numbers (like games completed)
+        differ from the Xbox Playback Archive above.
+      </p>
+      <div class="journey-stats">
+        {taYearTiles.map((s) => (
+          <div class="origin-stat">
+            <span class="hero-eyebrow">{s.label}</span>
+            <div class="origin-value">{s.value}</div>
+            <div class="origin-subvalue">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+      <div class="origin-stat" style="margin-top:16px">
+        <span class="hero-eyebrow">Rarest Unlock</span>
+        <div class="origin-value">{taRarest.name}</div>
+        <div class="origin-subvalue">{taRarest.game}</div>
+        <p class="origin-subvalue">{taRarest.how}</p>
+        <div class="origin-value" style="margin-top:12px;color:var(--gold)">{taRarest.pct}</div>
+        <div class="origin-subvalue">{taRarest.detail}</div>
+        <div class="origin-subvalue">{taRarest.note}</div>
+      </div>
+      <div class="journey-stats journey-years">
+        {taMythics.map((s) => (
+          <div class="origin-stat">
+            <span class="hero-eyebrow">{s.label}</span>
+            <div class="origin-value">{s.value}</div>
+            <div class="origin-subvalue">{s.sub}</div>
           </div>
         ))}
       </div>
