@@ -1,16 +1,27 @@
-// The Collection Gallery (the /other/images/ page) — one hand-edited list.
+// The Collection Gallery (the /other/images/ page) — one list, in page order.
 //
-// Every photo links to its existing WordPress media URL, unchanged: nothing
-// is copied, resized, or re-encoded here, so the full-size link is exactly
-// the same image the old Images page linked to. (Andy, 2026-12-10: "we
-// shouldn't just copy things and degrade things".)
+// Normally edited with Images Manager
+// (Claude_BacklogWebsite/tools/images-manager), which strips location and
+// camera data from new photos, adds them here, and sets the order. It only
+// rewrites the list between `export const collectionPhotos ... = [` and `];`;
+// everything else in this file is left alone. Hand edits still work.
 //
-// To add a photo: upload it in WordPress as usual, then add one line below
-// with its file name (L("name.jpg") for landscape, P("name.jpg") for portrait). `w`/`h` are the photo's pixel size (only used to lay the
-// grid out without jumps while images load; 4000x3000 landscape or 3000x4000
-// portrait are the usual values). `caption` is optional and shows in the
-// full-size viewer. `hero: true` puts a photo in the rotating banner at the
-// top — pick landscape photos at full resolution for that.
+// Where a photo lives, by how its `file` is written:
+//   - "name.jpg"              an original on WordPress (wp-content/uploads/2026/04)
+//   - "https://..."           any other full link
+//   - "/images/collection/…"  a cleaned copy stored in this repo (public/)
+// WordPress photos are linked unchanged: nothing is resized or re-encoded
+// (Andy, 2026-12-10: "we shouldn't just copy things and degrade things").
+// Photos stored here have only had their metadata removed; the image data is
+// byte-for-byte the camera's.
+//
+// L(...) = landscape (default 4000x3000), P(...) = portrait (3000x4000).
+// `w`/`h` are the photo's pixel size (only used to lay the grid out without
+// jumps while images load). `caption` is optional and shows in the full-size
+// viewer. `hero: true` puts a photo in the rotating banner at the top — pick
+// landscape photos at full resolution for that.
+import { withBase } from "./site";
+
 const BASE = "https://deathbybacklog.com/wp-content/uploads/2026/04/";
 
 export interface CollectionPhoto {
@@ -59,7 +70,10 @@ export const collectionPhotos: CollectionPhoto[] = [
 ];
 
 // A bare file name lives in the 2026/04 uploads folder; a photo uploaded
-// elsewhere can be listed by its full https:// link instead.
+// elsewhere can be listed by its full https:// link; a path starting with "/"
+// is a file under this repo's public/ folder.
 export function photoUrl(p: CollectionPhoto): string {
-  return /^https?:\/\//.test(p.file) ? p.file : BASE + p.file;
+  if (/^https?:\/\//.test(p.file)) return p.file;
+  if (p.file.startsWith("/")) return withBase(p.file);
+  return BASE + p.file;
 }

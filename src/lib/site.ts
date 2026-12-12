@@ -15,6 +15,9 @@ export function withBase(path: string): string {
 // note on hotlinking rather than duplicating those photos into this repo).
 // This is the one place that decides which, so components don't each
 // re-implement the http(s) check.
+// A path starting with "/" is already a full site path (the Images page
+// passes its repo-stored photos this way) and is used as-is.
 export function galleryImageSrc(image: string): string {
+  if (image.startsWith("/")) return image;
   return /^https?:\/\//.test(image) ? image : withBase(`/images/gallery/${image}`);
 }
