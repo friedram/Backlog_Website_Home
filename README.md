@@ -52,6 +52,32 @@ Same pipeline as Ranked Games: push to `main`, GitHub Actions builds and deploys
 
 Deploys to `/domains/deathbybacklog.com/public_html/home-preview/` — visible at `deathbybacklog.com/home-preview/` once it's live. That's a deliberate staging path, not the final one: WordPress still serves the real `/` while this is under review. Promoting this to the actual homepage later is a `base` config change (`/home-preview` → `/`) plus a `server-dir` change in `deploy.yml` — a deploy-target change, not a rebuild.
 
+## WordPress bridge: the ID@Xbox page style
+
+`/idatxbox/` is a WordPress page, written by Zachary's importer/exporter. It is **not** an Astro page here, and nothing in this repo may create `src/pages/idatxbox*` (a static folder at that URL would shadow the WordPress page and bypass the exporter). Its look is restyled with CSS only; no HTML the exporter writes is changed.
+
+Two static files in `public/` are deployed by the normal push-to-`main` pipeline (they land in `public_html/`, next to `wp-content/`):
+
+- `public/wp-css/idatxbox.css` becomes `https://deathbybacklog.com/wp-css/idatxbox.css`. Every rule is scoped to `body:has(.week-container)`. **This is where to edit the look.**
+- `public/wp-content/mu-plugins/dbb-idatxbox-style.php` is a small WordPress must-use plugin. It adds one `<link>` to that stylesheet, and only on the ID@Xbox page (page ID 205, slug `idatxbox`, both must match). Other pages get nothing. If the CSS file is missing it does nothing. If the ID@Xbox page is ever deleted and recreated, update the two constants at the top of the plugin.
+
+WordPress's own Additional CSS (stored in its database) and Zachary's `idaxbox-importer` plugin are not touched. The new stylesheet loads after both.
+
+### Rollback (read this before removing anything)
+
+**The deploy deletes whatever disappeared from the build, and it deletes folders recursively** (verified in the SamKirkland/FTP-Deploy-Action v4.3.5 source and on a test FTP server). After the first deploy, `wp-content/` and `wp-content/mu-plugins/` are folders the deploy tracks. If `public/wp-content/` ever vanishes from git (for example `git revert` of the commit that added it, or `git rm -r`), the next deploy would delete the **entire live `wp-content`** (plugins, themes, uploads). So:
+
+- **Never** `git revert` the commit that added these files, and never delete `public/wp-content/`.
+- `npm run build` runs `scripts/check-wp-bridge.mjs` first and stops with an error if the plugin file is missing, so a build like that can never reach the deploy step. Leave that check in place.
+
+To **turn the ID@Xbox styling off**: in `public/wp-content/mu-plugins/dbb-idatxbox-style.php` change `define( 'DBB_IDATXBOX_STYLE_ENABLED', true );` to `false`, commit, push. The deploy replaces that one file; nothing is deleted. Purge the LiteSpeed cache. To turn it back on, change it back to `true`.
+
+**Emergency, no deploy:** in the Hostinger File Manager rename `wp-content/mu-plugins/dbb-idatxbox-style.php` (for example add `.off`). The styling stops at once. A later deploy does not recreate a file it believes it already uploaded, but it will re-upload it the next time that file's contents change in git, so also do the switch above.
+
+Removing only `public/wp-css/idatxbox.css` is also safe (the deploy removes only the `wp-css/` folder, and the plugin does nothing without the file), but the switch is the documented way.
+
+After the first deploy, purge the LiteSpeed cache once so the cached page picks up the new `<link>`.
+
 ## Local development
 
 ```

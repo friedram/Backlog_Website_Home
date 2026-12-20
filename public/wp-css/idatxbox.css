@@ -1,0 +1,467 @@
+/* =====================================================================
+   ID@Xbox page  -  Death By Backlog look
+   ---------------------------------------------------------------------
+   DEPLOYED BY GITHUB. Source of truth: public/wp-css/idatxbox.css in the
+   Backlog_Website_Home repo. Served at
+   https://deathbybacklog.com/wp-css/idatxbox.css and loaded on WordPress
+   pages by public/wp-content/mu-plugins/dbb-idatxbox-style.php.
+   Change it here and push; do not edit a copy in WP admin.
+
+   Makes /idatxbox/ match the home site (dark publication look, Archivo /
+   Newsreader / IBM Plex Mono, gold accent, two-row header) without
+   changing any HTML the exporter writes.
+
+   HOW IT STAYS SAFE
+   1. Every rule starts with body:has(.week-container), so it only applies
+      to a page that contains the exporter's week wrapper. Other
+      WordPress pages are not touched.
+   2. It only targets classes/ids the exporter and the hand-added search
+      box already emit: .week-container .date-group .date-header
+      .game-box .game-name .game-date .game-publisher .game-image
+      .game-description #idx-search-container #idx-search
+   3. It never uses !important on `display` for .game-box or .date-group.
+      The search script hides/shows those with INLINE style
+      (display:none / ""), and an !important here would break search.
+      The only !important declarations are: header inline-style overrides,
+      the submenu background, the old .week-container width rule, and the
+      theme's inline top/bottom spacing on <main> (none touch display).
+   4. This file loads AFTER the existing WordPress Additional CSS and the
+      exporter's style.css, and overrides them for this page only. The
+      existing Additional CSS is left as it is.
+
+   LIMITS (not fixable with CSS): the WordPress menu has no "Home" or
+   "Reviews" item and says "Ranked-Games"; the Users submenu lists
+   different pages; there is no light/dark toggle button (follows the
+   visitor's system setting instead). Those are menu edits, not CSS.
+   ===================================================================== */
+
+/* Same Google Fonts the home site loads (only the weights used here). */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Newsreader:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap");
+
+/* ---------- Palette: same tokens as the home site ---------- */
+body:has(.week-container) {
+  --dbb-bg: #0a0912;
+  --dbb-elev: #14121c;
+  --dbb-elev-2: #1d1a28;
+  --dbb-ink: #f5f2ea;
+  --dbb-ink-2: #b7b1c4;
+  --dbb-ink-3: #7c7689;
+  --dbb-rule: #262233;
+  --dbb-gold: #e8b84b;
+  --dbb-gold-dim: #a9822f;
+  --dbb-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --dbb-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --dbb-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Re-point the theme's own presets so the stock header, nav, title and
+     mobile menu pick up the palette. */
+  --wp--preset--color--base: #0a0912;
+  --wp--preset--color--contrast: #f5f2ea;
+  --wp--preset--color--accent-6: transparent;
+
+  /* Side gutters: 24px like the home site (16px on phones). */
+  --wp--style--root--padding-left: clamp(16px, 4vw, 24px);
+  --wp--style--root--padding-right: clamp(16px, 4vw, 24px);
+
+  background: var(--dbb-bg);
+  color: var(--dbb-ink);
+  font-family: var(--dbb-body);
+  color-scheme: dark;
+}
+
+/* Light theme: follows the visitor's system setting. */
+@media (prefers-color-scheme: light) {
+  body:has(.week-container) {
+    --dbb-bg: #f6f3ec;
+    --dbb-elev: #efe9db;
+    --dbb-elev-2: #e5ddc9;
+    --dbb-ink: #201a2e;
+    --dbb-ink-2: #5c566b;
+    --dbb-ink-3: #847e93;
+    --dbb-rule: #ded5c1;
+    --dbb-gold: #a3670f;
+    --dbb-gold-dim: #7a4f0c;
+    --wp--preset--color--base: #f6f3ec;
+    --wp--preset--color--contrast: #201a2e;
+    color-scheme: light;
+  }
+}
+
+/* ---------- Header: sticky, blurred, two rows (wordmark / nav) ---------- */
+body:has(.week-container) header.wp-block-template-part {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--dbb-bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--dbb-rule);
+}
+/* Full-width hairline between the two rows (row 1 is 66px tall). */
+body:has(.week-container) header.wp-block-template-part > .wp-block-group {
+  background-image: linear-gradient(var(--dbb-rule), var(--dbb-rule));
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: 0 66px;
+}
+/* The bar has an inline gradient, shadow and padding set in the Site Editor;
+   only !important can override inline styles. */
+body:has(.week-container) header.wp-block-template-part .wp-block-group[style*="radial-gradient"] {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-block: 0 !important;
+}
+body:has(.week-container) header .wp-block-group.alignwide {
+  max-width: 1104px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0;
+  box-sizing: border-box;
+}
+
+/* Wordmark: "DEATH BY BACKLOG" + gold dot, drawn with CSS over the
+   existing site-title link (the link text itself is left in place). */
+body:has(.week-container) header .wp-block-site-title {
+  flex: 1 0 100%;
+  min-height: 66px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+body:has(.week-container) header .wp-block-site-title a {
+  font-size: 0;
+  line-height: 0;
+  text-decoration: none;
+}
+body:has(.week-container) header .wp-block-site-title a::before {
+  content: "Death By Backlog";
+  font-family: var(--dbb-display);
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dbb-ink);
+}
+body:has(.week-container) header .wp-block-site-title a::after {
+  content: ".";
+  margin-left: 0.15em;
+  font-family: var(--dbb-display);
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--dbb-gold);
+}
+
+/* Navigation row */
+body:has(.week-container) header .wp-block-group.alignwide > .wp-block-group {
+  flex: 1 0 100%;
+  justify-content: flex-start;
+  padding-block: 10px;
+}
+body:has(.week-container) header .wp-block-navigation {
+  justify-content: flex-start;
+  font-family: var(--dbb-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+body:has(.week-container) header .wp-block-navigation__container {
+  justify-content: flex-start;
+  gap: 8px 22px;
+}
+body:has(.week-container) header .wp-block-navigation .wp-block-navigation-item__content {
+  padding: 0;
+  color: var(--dbb-ink-2);
+  text-decoration: none;
+}
+body:has(.week-container) header .wp-block-navigation .wp-block-navigation-item__content:hover,
+body:has(.week-container) header .wp-block-navigation .wp-block-navigation-item__content[aria-current="page"] {
+  color: var(--dbb-gold);
+  text-decoration: none;
+}
+/* Same order as the home site for the items WordPress has. */
+body:has(.week-container) header .wp-block-navigation__container > li:has(> a[href*="/podcasts"]) { order: 1; }
+body:has(.week-container) header .wp-block-navigation__container > li:has(> a[href*="ranked-games"]) { order: 2; }
+body:has(.week-container) header .wp-block-navigation__container > li:has(> a[href*="/idatxbox"]) { order: 3; }
+body:has(.week-container) header .wp-block-navigation__container > li:has(> a[href*="/about"]) { order: 4; }
+body:has(.week-container) header .wp-block-navigation__container > li:has(> a[href$="/other/"]) { order: 5; }
+body:has(.week-container) header .wp-block-navigation__container > li:has(> a[href$="/users/"]) { order: 6; }
+
+/* Dropdown menus (Other, Users) */
+body:has(.week-container) header .wp-block-navigation .wp-block-navigation__submenu-container {
+  background-color: var(--dbb-elev) !important;
+  border: 1px solid var(--dbb-rule);
+  border-radius: 10px;
+  padding: 6px;
+  min-width: 170px;
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.45);
+}
+body:has(.week-container) header .wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+  padding: 8px 10px;
+  text-transform: none;
+  border-radius: 6px;
+}
+body:has(.week-container) header .wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover {
+  background: var(--dbb-elev-2);
+}
+
+/* ---------- Page title and shared content column ---------- */
+/* The older rule made .entry-content width:100% of a padded box, leaving
+   it short of the right edge. Let WordPress size it, then centre it in the
+   same 1104px column as the title (1152px wide with the 24px gutters). */
+body:has(.week-container) .entry-content.alignfull {
+  width: auto;
+  max-width: 1104px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+body:has(.week-container) .wp-block-post-title {
+  max-width: 1104px;
+  margin-block: 0 24px;
+  margin-inline: auto;
+  padding-inline: 0;
+  font-family: var(--dbb-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 2.56rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--dbb-ink);
+}
+
+/* ---------- Search box (its inline width / padding / 16px size stay) ---------- */
+body:has(.week-container) #idx-search-container {
+  max-width: none; /* WordPress otherwise caps it at 645px */
+  margin: 0 0 2rem;
+}
+body:has(.week-container) .entry-content > p {
+  margin: 0; /* the <p> that only wraps the search <script> */
+}
+body:has(.week-container) #idx-search {
+  box-sizing: border-box;
+  background: var(--dbb-elev);
+  color: var(--dbb-ink);
+  border: 1px solid var(--dbb-rule);
+  border-radius: 10px;
+  font-family: var(--dbb-mono);
+}
+body:has(.week-container) #idx-search::placeholder {
+  color: var(--dbb-ink-3);
+}
+body:has(.week-container) #idx-search:focus {
+  outline: 2px solid var(--dbb-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Week blocks ---------- */
+/* The older Additional CSS forces width/max-width 100% !important here. */
+body:has(.week-container) .week-container {
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+/* ---------- Date group: heading spans the row, cards below ---------- */
+body:has(.week-container) .week-container .date-group {
+  display: grid; /* NOT !important: the search script sets inline display */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 0 0 44px;
+  width: 100%;
+}
+body:has(.week-container) .week-container .date-header {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--dbb-rule);
+  font-family: var(--dbb-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dbb-ink);
+}
+
+/* ---------- Game card ---------- */
+body:has(.week-container) .week-container .date-group > .game-box {
+  display: grid; /* NOT !important: see above */
+  grid-template-columns: 104px 1fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "img name"
+    "img pub"
+    "img desc";
+  column-gap: 18px;
+  row-gap: 6px;
+  align-items: start;
+  align-content: start;
+  margin: 0;
+  padding: 20px;
+  background: var(--dbb-elev);
+  border: 1px solid var(--dbb-rule);
+  border-radius: 14px;
+  box-sizing: border-box;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+body:has(.week-container) .week-container .date-group > .game-box:hover {
+  border-color: var(--dbb-gold-dim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.week-container) .week-container .date-group > .game-box:hover {
+    transform: translateY(-2px);
+  }
+}
+
+body:has(.week-container) .game-box .game-image {
+  grid-area: img;
+  margin: 0;
+}
+/* 2,917 of 2,934 box-art images are 2:3 posters; a fixed 2:3 box also stops
+   the page jumping while images load (the <img> tags have no width/height). */
+body:has(.week-container) .game-box .game-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+  background: var(--dbb-elev-2);
+  margin: 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+body:has(.week-container) .game-box .game-name {
+  grid-area: name;
+  font-family: var(--dbb-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+body:has(.week-container) .game-box .game-name a {
+  color: var(--dbb-ink);
+  text-decoration: none;
+}
+body:has(.week-container) .game-box .game-name a:hover {
+  color: var(--dbb-gold);
+}
+
+/* Publisher as the home site's small gold tag pill. */
+body:has(.week-container) .game-box .game-publisher {
+  grid-area: pub;
+  justify-self: start;
+  padding: 4px 11px;
+  border-radius: 20px;
+  background: var(--dbb-elev-2);
+  font-family: var(--dbb-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dbb-gold);
+}
+/* A game with no publisher text would otherwise show an empty pill. */
+body:has(.week-container) .game-box .game-publisher:empty {
+  display: none;
+}
+
+/* The date already appears in the group heading; the per-card copy is
+   hidden visually only and stays in the HTML. */
+body:has(.week-container) .game-box .game-date {
+  display: none;
+}
+
+body:has(.week-container) .game-box .game-description {
+  grid-area: desc;
+  margin-top: 8px;
+  font-family: var(--dbb-body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--dbb-ink-2);
+}
+
+/* The exporter only writes <figure class="game-image"> when an image was
+   found. With no figure, use one column instead of an empty 104px strip. */
+body:has(.week-container) .week-container .date-group > .game-box:not(:has(.game-image)) {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "name"
+    "pub"
+    "desc";
+}
+
+/* ---------- Space between header and title: 48px like other pages ---------- */
+/* The theme sets 70px of top margin on <main> and 70px of padding inside it
+   with inline styles (140px total); only !important can override those. */
+body:has(.week-container) main.wp-block-group {
+  margin-top: 0 !important;
+}
+body:has(.week-container) main.wp-block-group > .wp-block-group {
+  padding-top: 48px !important;
+  padding-bottom: 72px !important;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 599px) {
+  /* WordPress swaps the menu for a hamburger below 600px: one header row. */
+  /* backdrop-filter would trap the full-screen mobile menu inside the 60px
+     header, so phones get a solid header instead of the blur. */
+  body:has(.week-container) header.wp-block-template-part {
+    background: var(--dbb-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body:has(.week-container) header.wp-block-template-part > .wp-block-group {
+    background-image: none;
+  }
+  body:has(.week-container) header .wp-block-group.alignwide {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  body:has(.week-container) header .wp-block-site-title {
+    flex: 1 1 auto;
+    min-height: 60px;
+  }
+  body:has(.week-container) header .wp-block-group.alignwide > .wp-block-group {
+    flex: 0 0 auto;
+    padding-block: 0;
+  }
+  body:has(.week-container) header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
+    font-size: 1.1rem;
+  }
+  /* inside the full-screen menu the submenu items are plain, not a floating panel */
+  body:has(.week-container) header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container {
+    background-color: transparent !important;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+}
+@media (max-width: 560px) {
+  body:has(.week-container) .week-container .date-group > .game-box {
+    grid-template-columns: 84px 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "img name"
+      "img pub"
+      "desc desc";
+    column-gap: 14px;
+    padding: 16px;
+  }
+  body:has(.week-container) .game-box .game-description {
+    margin-top: 12px;
+  }
+  /* no-image card stays single column (more specific than the rule above) */
+  body:has(.week-container) .week-container .date-group > .game-box:not(:has(.game-image)) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "name"
+      "pub"
+      "desc";
+  }
+}
