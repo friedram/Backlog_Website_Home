@@ -112,7 +112,7 @@ body:has(.week-container) header.wp-block-template-part .wp-block-group[style*="
   padding-block: 0 !important;
 }
 body:has(.week-container) header .wp-block-group.alignwide {
-  max-width: 1104px;
+  max-width: var(--dbb-col, 1104px);
   flex-wrap: wrap;
   justify-content: flex-start;
   align-items: center;
@@ -214,12 +214,12 @@ body:has(.week-container) header .wp-block-navigation .wp-block-navigation__subm
    same 1104px column as the title (1152px wide with the 24px gutters). */
 body:has(.week-container) .entry-content.alignfull {
   width: auto;
-  max-width: 1104px;
+  max-width: var(--dbb-col, 1104px);
   margin-inline: auto;
   padding-inline: 0;
 }
 body:has(.week-container) .wp-block-post-title {
-  max-width: 1104px;
+  max-width: var(--dbb-col, 1104px);
   margin-block: 0 24px;
   margin-inline: auto;
   padding-inline: 0;
@@ -413,6 +413,22 @@ body:has(.week-container) .week-container .date-group > .game-box:not(:has(.game
   }
   body:has(.week-container) .game-box .game-description {
     max-width: 70ch;
+  }
+}
+
+/* ---------- Wide screens: a wider shared column, so more cards fit per row ----------
+   The header row, title, search box and cards all read --dbb-col, so their
+   left and right edges stay lined up. Default is 1104px (set on the three
+   max-width rules above). Cards are at least 520px wide, so:
+   about 1400px+ screens: 2 across; 1704px+: 3 across; 2296px+: 4 across. */
+@media (min-width: 1400px) {
+  body:has(.week-container) {
+    --dbb-col: min(1648px, calc(100vw - 96px));
+  }
+}
+@media (min-width: 2300px) {
+  body:has(.week-container) {
+    --dbb-col: 2200px;
   }
 }
 
