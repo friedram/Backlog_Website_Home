@@ -394,6 +394,28 @@ body:has(.week-container) .week-container .date-group > .game-box:not(:has(.game
     "desc";
 }
 
+/* ---------- Tablet and desktop (768px and wider): full-size posters ----------
+   The exporter's poster files are 177 x 265 px. 177px is the largest width
+   that stays sharp, so the poster column is exactly that. Phones keep the
+   small layout below. Placed before the phone blocks so they still win. */
+@media (min-width: 768px) {
+  body:has(.week-container) .week-container .date-group {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+    gap: 24px;
+  }
+  body:has(.week-container) .week-container .date-group > .game-box {
+    grid-template-columns: 177px 1fr;
+    column-gap: 24px;
+    padding: 24px;
+  }
+  body:has(.week-container) .game-box .game-name {
+    font-size: 1.35rem;
+  }
+  body:has(.week-container) .game-box .game-description {
+    max-width: 70ch;
+  }
+}
+
 /* ---------- Space between header and title: 48px like other pages ---------- */
 /* The theme sets 70px of top margin on <main> and 70px of padding inside it
    with inline styles (140px total); only !important can override those. */
