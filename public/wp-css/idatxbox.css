@@ -395,18 +395,26 @@ body:has(.week-container) .week-container .date-group > .game-box:not(:has(.game
 }
 
 /* ---------- Tablet and desktop (768px and wider): full-size posters ----------
-   The exporter's poster files are 177 x 265 px. 177px is the largest width
-   that stays sharp, so the poster column is exactly that. Phones keep the
-   small layout below. Placed before the phone blocks so they still win. */
+   Each poster shows at its own file size, never smaller than 177px and never
+   larger than 220px. Most files are 177 x 265 px (shown at exactly that, the
+   sharpest possible); older uploads that are 400 x 600 px show at 220px. If
+   a larger file is uploaded, it uses the extra size up to the 220px cap.
+   Phones keep the small layout below. Placed before the phone blocks so
+   they still win. */
 @media (min-width: 768px) {
   body:has(.week-container) .week-container .date-group {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
     gap: 24px;
   }
   body:has(.week-container) .week-container .date-group > .game-box {
-    grid-template-columns: 177px 1fr;
+    grid-template-columns: auto 1fr;
     column-gap: 24px;
     padding: 24px;
+  }
+  body:has(.week-container) .game-box .game-image img {
+    width: auto;
+    min-width: 177px;
+    max-width: 220px;
   }
   body:has(.week-container) .game-box .game-name {
     font-size: 1.35rem;
