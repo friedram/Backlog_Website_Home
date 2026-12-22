@@ -56,10 +56,13 @@ Deploys to `/domains/deathbybacklog.com/public_html/home-preview/` — visible a
 
 `/idatxbox/` is a WordPress page, written by Zachary's importer/exporter. It is **not** an Astro page here, and nothing in this repo may create `src/pages/idatxbox*` (a static folder at that URL would shadow the WordPress page and bypass the exporter). Its look is restyled with CSS only; no HTML the exporter writes is changed.
 
-Two static files in `public/` are deployed by the normal push-to-`main` pipeline (they land in `public_html/`, next to `wp-content/`):
+Three static files in `public/` are deployed by the normal push-to-`main` pipeline (they land in `public_html/`, next to `wp-content/`):
 
 - `public/wp-css/idatxbox.css` becomes `https://deathbybacklog.com/wp-css/idatxbox.css`. Every rule is scoped to `body:has(.week-container)`. **This is where to edit the look.**
-- `public/wp-content/mu-plugins/dbb-idatxbox-style.php` is a small WordPress must-use plugin. It adds one `<link>` to that stylesheet, and only on the ID@Xbox page (page ID 205, slug `idatxbox`, both must match). Other pages get nothing. If the CSS file is missing it does nothing. If the ID@Xbox page is ever deleted and recreated, update the two constants at the top of the plugin.
+- `public/wp-css/dbb-header.js` is the small script for the header's light/dark button and tap-to-open dropdowns (a copy of two inline scripts from the home site).
+- `public/wp-content/mu-plugins/dbb-idatxbox-style.php` is a small WordPress must-use plugin. On the ID@Xbox page only (page ID 205, slug `idatxbox`, both must match) it loads the stylesheet and script, picks light/dark the same way the home site does, and **puts the home site's header at the top of the page**. Other pages get nothing. If the page is ever deleted and recreated, update the two constants at the top of the plugin.
+
+**The header is the home site's header.** The plugin reads it from the deployed home page (`public_html/index.html`, the file Astro builds from `src/pages/index.astro` and the layout) each time the page is built, marks "ID@Xbox" as the current item, and prints it. So **if you change the menu on the home site, the ID@Xbox page picks it up after the next deploy** (click Flush Cache in Hostinger once so the cached ID@Xbox page refreshes). The header's *look* is a copy of the home header rules inside `idatxbox.css` (section "Header"), so if you restyle the Astro header, copy the change there too. If `index.html` can't be read or the header isn't found, the plugin prints nothing and WordPress's own header stays.
 
 WordPress's own Additional CSS (stored in its database) and Zachary's `idaxbox-importer` plugin are not touched. The new stylesheet loads after both.
 
