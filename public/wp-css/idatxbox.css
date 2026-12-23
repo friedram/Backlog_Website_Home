@@ -68,9 +68,9 @@ body:has(.week-container) {
   --wp--preset--color--contrast: #f5f2ea;
   --wp--preset--color--accent-6: transparent;
 
-  /* Side gutters: 24px like the home site (16px on phones). */
-  --wp--style--root--padding-left: clamp(16px, 4vw, 24px);
-  --wp--style--root--padding-right: clamp(16px, 4vw, 24px);
+  /* Side gutters: 24px like the home site, on every screen size. */
+  --wp--style--root--padding-left: 24px;
+  --wp--style--root--padding-right: 24px;
 
   background: var(--dbb-bg);
   color: var(--dbb-ink);
@@ -122,12 +122,13 @@ body.admin-bar:has(.week-container) .site-header { top: 32px; }
   body.admin-bar:has(.week-container) .site-header { top: 46px; }
 }
 
-/* Same left/right edges as the title, search box and cards (--dbb-col). */
+/* Exactly the home site's .wrap (72rem, centered, 24px sides), so the header
+   sits in the same place on every page. Do not tie this to --dbb-col. */
 body:has(.week-container) .site-header .wrap {
   box-sizing: border-box;
-  max-width: calc(var(--dbb-col, 1104px) + 48px);
+  max-width: 72rem;
   margin: 0 auto;
-  padding-inline: clamp(16px, 4vw, 24px);
+  padding-inline: 24px;
 }
 body:has(.week-container) .site-header .bar {
   display: flex;
@@ -372,7 +373,7 @@ body:has(.week-container) header.wp-block-template-part .wp-block-group[style*="
   padding-block: 0 !important;
 }
 body:has(.week-container) header .wp-block-group.alignwide {
-  max-width: var(--dbb-col, 1104px);
+  max-width: 1104px;
   flex-wrap: wrap;
   justify-content: flex-start;
   align-items: center;
@@ -684,12 +685,13 @@ body:has(.week-container) .week-container .date-group > .game-box:not(:has(.game
   }
 }
 
-/* ---------- Wide screens: a wider shared column, so more cards fit per row ----------
-   The header row, title, search box and cards all read --dbb-col, so their
-   left and right edges stay lined up. Default is 1104px (set on the three
-   max-width rules above). Cards are at least 520px wide, so:
-   about 1400px+ screens: 2 across; 1704px+: 3 across; 2296px+: 4 across. */
-@media (min-width: 1400px) {
+/* ---------- Very wide screens: more cards per row ----------
+   Below 1704px the page uses the standard 1104px column, lined up with the
+   header exactly like the other pages. From 1704px up the title, search box
+   and cards share a wider centered column (--dbb-col) so 3 cards fit across,
+   and from 2300px up 4 across (cards are at least 520px wide). The header does
+   NOT change: it stays the standard 72rem width on every page. */
+@media (min-width: 1704px) {
   body:has(.week-container) {
     --dbb-col: min(1648px, calc(100vw - 96px));
   }
